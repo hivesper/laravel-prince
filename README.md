@@ -379,6 +379,45 @@ GET /invoices?status=active        → exact match (also works for enums)
 
 ---
 
+## Sorting
+
+`?sort={column}` orders a list response. The direction is appended after a colon and defaults to `asc`:
+
+```
+GET /invoices?sort=title            → ORDER BY title ASC
+GET /invoices?sort=amount:asc       → ORDER BY amount ASC
+GET /invoices?sort=amount:desc      → ORDER BY amount DESC
+```
+
+Sort by several columns by separating them with commas — they are applied left to right, so the first column is the
+primary sort:
+
+```
+GET /invoices?sort=title:asc,amount:desc   → ORDER BY title ASC, amount DESC
+```
+
+Sorting composes with everything else on the list endpoint:
+
+```
+GET /invoices?title=%acme%&sort=amount:desc&limit=25&page=2
+```
+
+Every column in the resource schema is sortable. Anything else is rejected with a `400`, so `?sort=` can't be used to
+reach a column the resource doesn't expose:
+
+| Request                       | Result                                                   |
+|-------------------------------|----------------------------------------------------------|
+| `?sort=title`                 | `200` — ascending by `title`                              |
+| `?sort=title:DESC`            | `200` — the direction is case-insensitive                  |
+| `?sort=`                      | `200` — an empty value is ignored                          |
+| `?sort=unknown`               | `400 Cannot sort by unknown column`                       |
+| `?sort=title:sideways`        | `400 Invalid sort direction`                              |
+
+> `sort` is a reserved query parameter on list endpoints, alongside `search`, `limit` and `page`. A resource with a
+> column actually named `sort` can't be filtered on that column through the query string.
+
+---
+
 ## Global search
 
 Opt any resource into cross-resource full-text search with `globalSearch: true`. A single `GET /search?q=value` endpoint

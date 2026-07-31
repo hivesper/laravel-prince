@@ -79,11 +79,56 @@ readonly class ModelResourceQuery
             }
         }
 
+        // ?sort=column:asc — order by one or more columns, e.g. ?sort=title:asc,amount:desc
+        foreach (self::parseSort($schema, $request->query('sort')) as [$column, $direction]) {
+            $query->orderBy($column, $direction);
+        }
+
         $limitParam = $request->input('limit');
         $limit = min(is_numeric($limitParam) ? (int) $limitParam : 10, $maxLimit);
 
         /** @var array<string, mixed> */
         return $query->paginate(perPage: $limit)->toArray();
+    }
+
+    /**
+     * Parses a raw `?sort=` value into a list of [column, direction] pairs.
+     *
+     *   ?sort=title              → [['title', 'asc']]           (direction defaults to asc)
+     *   ?sort=title:desc         → [['title', 'desc']]
+     *   ?sort=title:asc,amount:desc → [['title', 'asc'], ['amount', 'desc']]
+     *
+     * Columns are whitelisted against the resource schema, so an unknown column is a
+     * 400 rather than a chance to inject SQL into the ORDER BY clause.
+     *
+     * @param list<ColumnSchema> $schema
+     * @return list<array{0: string, 1: string}>
+     */
+    public static function parseSort(array $schema, mixed $sort): array
+    {
+        if (!is_string($sort) || trim($sort) === '') {
+            return [];
+        }
+
+        $sortable = array_map(fn(ColumnSchema $column) => $column->name, $schema);
+        $orders = [];
+
+        foreach (explode(',', $sort) as $part) {
+            [$column, $direction] = array_pad(explode(':', trim($part), 2), 2, 'asc');
+            $column = trim($column);
+            $direction = strtolower(trim($direction));
+
+            if (!in_array($column, $sortable, true)) {
+                throw new BadRequestHttpException("Cannot sort by unknown column `{$column}`");
+            }
+            if (!in_array($direction, ['asc', 'desc'], true)) {
+                throw new BadRequestHttpException("Invalid sort direction `{$direction}` for column `{$column}`");
+            }
+
+            $orders[] = [$column, $direction];
+        }
+
+        return $orders;
     }
 
     /**
