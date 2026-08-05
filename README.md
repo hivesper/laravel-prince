@@ -5,6 +5,10 @@
 
 Turn any Eloquent model into a fully working REST API — no controllers, no form requests, no manual routes.
 
+> This is the Vesper-maintained fork of [tcds-io/laravel-prince](https://github.com/tcds-io/laravel-prince),
+> published as `hivesper/laravel-prince`. It replaces the upstream package and carries fork-only releases
+> until our changes land upstream.
+
 ```php
 ModelResourceBuilder::create()
     ->authorizer(fn(RequestContext $ctx) => in_array($ctx->permission, $user->permissions))
@@ -48,7 +52,18 @@ And when global search is enabled:
 ## Installation
 
 ```bash
-composer require tcds-io/laravel-prince
+composer require hivesper/laravel-prince
+```
+
+The package is resolved from this repository, so add it as a VCS repository first:
+
+```json
+"repositories": [
+    {
+        "type": "vcs",
+        "url": "https://github.com/hivesper/laravel-prince"
+    }
+]
 ```
 
 No configuration needed — call it directly from your routes file.
