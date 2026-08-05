@@ -1,7 +1,10 @@
 {
-  "name": "tcds-io/laravel-prince",
-  "description": "A Simple way to create rest API resources for your Laravel models.",
+  "name": "hivesper/laravel-prince",
+  "description": "A Simple way to create rest API resources for your Laravel models. Vesper-maintained fork of tcds-io/laravel-prince.",
   "type": "library",
+  "replace": {
+    "tcds-io/laravel-prince": "self.version"
+  },
   "license": "MIT",
   "minimum-stability": "stable",
   "prefer-stable": true,
